@@ -381,7 +381,7 @@ function frames(){
     return o});
 }
 /* image à l'instant t : la photo reste, puis glisse vers la suivante en un quart de seconde */
-function paintAt(c,F,t){const i=Math.floor(t),n=F.length,p=Math.max(0,(t-i-.75)/.25),e=p*p*(3-2*p),y=Math.round(e*VL.H);c.drawImage(F[i%n],0,-y);if(y)c.drawImage(F[(i+1)%n],0,VL.H-y)}
+function paintAt(c,F,t){const i=Math.floor(t),n=F.length,p=Math.max(0,(t-i-.75)/.25),e=p*p*(3-2*p),x=Math.round(e*VL.W);c.drawImage(F[i%n],-x,0);if(x)c.drawImage(F[(i+1)%n],VL.W-x,0)}
 async function makeFilm(){
   if(busy){timer=setTimeout(makeFilm,300);return}
   const my=job;busy=true;film=null;
