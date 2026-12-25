@@ -1,11 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs><linearGradient id="g" x2="1" y2="0"><stop stop-color="#7a1526"/><stop offset=".55" stop-color="#b02c40"/><stop offset="1" stop-color="#7a1526"/></linearGradient><pattern id="p" width="64" height="512" patternUnits="userSpaceOnUse"><rect width="64" height="512" fill="url(#g)"/></pattern></defs>
+<defs><linearGradient id="g" x2="1" y2="0"><stop stop-color="#153d47"/><stop offset=".55" stop-color="#2f7382"/><stop offset="1" stop-color="#153d47"/></linearGradient><pattern id="p" width="64" height="512" patternUnits="userSpaceOnUse"><rect width="64" height="512" fill="url(#g)"/></pattern></defs>
 <rect width="512" height="512" fill="url(#p)"/>
-<path d="M0 34Q128 118 256 44T512 34" fill="none" stroke="#1d4533" stroke-width="16"/>
-<g fill="#ffe3a0"><circle cx="46" cy="66" r="14"/><circle cx="118" cy="88" r="14"/><circle cx="394" cy="24" r="14"/><circle cx="466" cy="28" r="14"/></g>
-<ellipse cx="256" cy="440" rx="176" ry="16" fill="#0004"/>
-<rect x="84" y="212" width="344" height="226" rx="40" fill="#f8f1e2"/><path d="M84 356H428V398a40 40 0 0 1-40 40H124a40 40 0 0 1-40-40Z" fill="#e6d8be"/>
-<rect x="360" y="240" width="40" height="26" rx="8" fill="#dcb15c"/><circle cx="124" cy="254" r="13" fill="#a3263a"/>
-<circle cx="256" cy="330" r="88" fill="#1f3f33"/><circle cx="256" cy="330" r="66" fill="#0f241d"/><circle cx="256" cy="330" r="40" fill="#2f6a4d"/><circle cx="230" cy="302" r="17" fill="#fff" opacity=".9"/>
-<g transform="translate(250 146) rotate(-5) scale(1.22)"><path d="M-72 42C-68-22-32-78 18-80C62-80 84-40 90 6C72-14 60-20 50-20C60 0 66 22 70 42Z" fill="#d8283f"/><path d="M18-80C62-80 84-40 90 6C72-14 60-20 50-20C40-42 26-62 2-78Z" fill="#97122a"/><circle cx="88" cy="16" r="19" fill="#fff"/><rect x="-96" y="32" width="190" height="38" rx="19" fill="#fff"/><path d="M-94 54Q0 70 94 54A19 19 0 0 1 76 70H-76A19 19 0 0 1-94 54Z" fill="#dfe5ea"/></g>
+<ellipse cx="256" cy="412" rx="182" ry="16" fill="#0005"/>
+<path d="M182 176L204 124H308L330 176Z" fill="#c4452e"/><rect x="76" y="170" width="360" height="240" rx="40" fill="#f5eddc"/><path d="M76 324H436V370a40 40 0 0 1-40 40H116a40 40 0 0 1-40-40Z" fill="#1d1b18"/>
+<rect x="362" y="200" width="44" height="28" rx="8" fill="#c4452e"/><circle cx="118" cy="214" r="13" fill="#1d1b18"/>
+<circle cx="256" cy="292" r="96" fill="#f5eddc"/><circle cx="256" cy="292" r="84" fill="#1d1b18"/><circle cx="256" cy="292" r="60" fill="#1f5966"/><circle cx="256" cy="292" r="34" fill="#0f262d"/><circle cx="230" cy="264" r="16" fill="#fff" opacity=".9"/>
 </svg>
