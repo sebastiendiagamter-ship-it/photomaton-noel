@@ -60,7 +60,7 @@ h1,h2,p{margin:0}
 @media (min-width:600px){.carte{max-width:520px;margin-left:auto;margin-right:auto}}
 </style>
 <main id="home" class="view on">
-  <header class="hd"><span class="lg" role="img" aria-label="Logo du Club 41 Bordeaux 110"></span><b>Photomaton du 110</b><button id="snd" aria-pressed="false">Son activé</button><claude-share></claude-share></header>
+  <header class="hd"><span class="lg" role="img" aria-label="Logo du Club 41 Bordeaux 110"></span><b>Photomaton du 110</b><button id="snd" aria-pressed="false">Son activé</button><button id="ferme" hidden aria-label="Fermer le photomaton" style="min-width:40px;padding:0;background:#000;color:#fff">✕</button><claude-share></claude-share></header>
   <div class="band"><div class="dt" id="dt"></div><div class="hi">Prenez la pose !</div><div class="pdj">Une bande de 4 photos aux couleurs du club, avec le logo du 110.</div></div>
   <div class="carte">
     <div class="cabine">
@@ -211,6 +211,8 @@ const keep=()=>{try{localStorage.setItem('photomaton110',JSON.stringify(S))}catc
 let shots=[],stick=[],sel=-1,redo=-1,run2=false,stream=null,face='user',run=0,manual=false,cache={},base=null,tab='deco';
 const need=()=>({carte:1,bande:4,grille:4})[S.fmt];
 /* photo de profil pour l'appli du 110 : un ticket arrive dans l'adresse (#profil=...), on le garde en mémoire et on l'efface de l'adresse */
+const DANS=window.top!==window,dire=m=>{try{if(DANS)parent.postMessage({pm:m},'*')}catch{}};
+if(DANS){$('ferme').hidden=false;$('ferme').onclick=()=>dire('fermer');setTimeout(()=>dire('pret'),50)}
 const EXEC='https:'+'/'+'/script.google.com/macros/s/AKfycbybtROwBr4fnysXbCphKBqLHVimPKTBrVXbSB783A0ZPamhRn1vzpcg8qLzz6AoMjK_/exec';
 let PROFIL=null;try{const m=/[?#&]profil=([\w-]{20,60})/.exec(location.search+location.hash);if(m){PROFIL=m[1];history.replaceState(null,'',location.pathname);S.fmt='carte';tab='filt';try{const f=document.getElementById('fmt');if(f)f.hidden=true}catch{}}}catch{}
 const lay=()=>{
@@ -277,7 +279,7 @@ $('prof').onclick=async()=>{
     const cv=photoProfil();
     const r=await fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'photoProfilPm',ticket:PROFIL,dataUrl:cv.toDataURL('image/jpeg',.88)})});
     let j=null;try{j=await r.json()}catch{}
-    if(j&&j.ok){msg.textContent='C’est fait ! Revenez dans l’appli du 110 et tirez l’écran vers le bas pour voir votre nouvelle photo.';b.textContent='✓ Photo de profil enregistrée'}
+    if(j&&j.ok){dire('profil-ok');msg.textContent=DANS?'C’est fait ! Votre photo de profil est à jour dans l’appli du 110.':'C’est fait ! Revenez dans l’appli du 110 et tirez l’écran vers le bas pour voir votre nouvelle photo.';b.textContent='✓ Photo de profil enregistrée'}
     else{msg.textContent=(j&&j.error)||'L’envoi n’a pas abouti. Réessayez dans un instant.';b.disabled=false}
   }catch(e){msg.textContent='Pas de connexion : réessayez dans un instant.';b.disabled=false}
 };
