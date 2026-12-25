@@ -34,6 +34,10 @@ h1,h2,p{margin:0}
 
 <style>
 #home{overflow-y:auto;-webkit-overflow-scrolling:touch;background:#EFEFEC}#home>*{flex:none}
+#home .carte{flex:1 1 auto;display:flex;flex-direction:column;min-height:min-content}
+#home .cabine{flex:1 1 auto;height:auto!important;min-height:120px;max-height:260px}
+.hd b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:760px){.band{padding:10px 20px 70px}.band .hi{font-size:27px}.band .pdj{display:none}.carte{margin-top:-56px}.set{gap:9px;padding-top:10px}.row button{min-height:40px}.main{min-height:50px}.note{display:none}.hd{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:6px}.hd .lg{width:36px;height:36px}}
 .hd{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:#fff;border-bottom:4px solid var(--red)}
 .hd .lg{width:42px;height:42px;flex:none;background:url(logo.png) center/contain no-repeat;border-radius:50%}
 .hd b{flex:1;font-weight:900;font-stretch:112%;letter-spacing:-.02em;font-size:19px;line-height:1.1}
