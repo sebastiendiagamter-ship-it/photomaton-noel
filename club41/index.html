@@ -151,7 +151,7 @@ h1,h2,p{margin:0}
 </style>
 <section id="res" class="view" aria-label="Tirage">
   <div class="bar"><button id="again">Recommencer</button><button id="save" class="main">Enregistrer</button></div>
-  <div id="profBox" hidden style="padding:0 14px 10px"><button id="prof" class="main" style="width:100%">🧑 Utiliser comme photo de profil</button><p id="profMsg" aria-live="polite" style="margin:8px 0 0;text-align:center;font-weight:700"></p></div>
+  <div id="profBox" hidden style="padding:0 14px 10px;text-align:center;flex:1;overflow-y:auto"><img id="profPrev" alt="Aperçu de la photo de profil" style="width:min(62vw,260px);height:min(62vw,260px);border-radius:50%;display:block;margin:6px auto 14px;box-shadow:0 6px 18px rgba(0,0,0,.18)"><button id="prof" class="main" style="width:100%">🧑 Utiliser comme photo de profil</button><p id="profMsg" aria-live="polite" style="margin:8px 0 0;text-align:center;font-weight:700"></p></div>
   <div id="out"><div class="slot"></div><canvas id="cv" aria-label="Ton tirage"></canvas></div>
   <div id="tools">
     <div id="edit" hidden><button data-e="plus">Agrandir</button><button data-e="moins">Réduire</button><button data-e="tour">Tourner</button><button data-e="sup">Enlever</button></div>
@@ -211,7 +211,7 @@ let shots=[],stick=[],sel=-1,redo=-1,run2=false,stream=null,face='user',run=0,ma
 const need=()=>({carte:1,bande:4,grille:4})[S.fmt];
 /* photo de profil pour l'appli du 110 : un ticket arrive dans l'adresse (#profil=...), on le garde en mémoire et on l'efface de l'adresse */
 const EXEC='https:'+'/'+'/script.google.com/macros/s/AKfycbybtROwBr4fnysXbCphKBqLHVimPKTBrVXbSB783A0ZPamhRn1vzpcg8qLzz6AoMjK_/exec';
-let PROFIL=null;try{const m=/[?#&]profil=([\w-]{20,60})/.exec(location.search+location.hash);if(m){PROFIL=m[1];history.replaceState(null,'',location.pathname);S.fmt='carte';try{const f=document.getElementById('fmt');if(f)f.hidden=true}catch{}}}catch{}
+let PROFIL=null;try{const m=/[?#&]profil=([\w-]{20,60})/.exec(location.search+location.hash);if(m){PROFIL=m[1];history.replaceState(null,'',location.pathname);S.fmt='carte';tab='filt';try{const f=document.getElementById('fmt');if(f)f.hidden=true}catch{}}}catch{}
 const lay=()=>{
   if(noel()){
     if(S.fmt==='bande')return{W:720,H:3314,dpi:406,cells:[0,1,2,3].map(i=>({x:80,y:120+i*754,w:560,h:720}))};
@@ -258,10 +258,20 @@ async function open(){
     stream=s;const v=$('vid');v.srcObject=s;v.classList.toggle('mir',face==='user');await v.play().catch(()=>{});$('shot').disabled=false;
   }catch(e){if(my===run)goManual('La caméra en direct n’est pas accessible ici. Prends chaque pose avec l’appareil photo du téléphone.')}
 }
+function photoProfil(){
+  const N=640,cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d');
+  c.fillStyle='#fff';c.fillRect(0,0,N,N);
+  c.save();c.beginPath();c.arc(N/2,N/2,N/2,0,7);c.clip();c.drawImage(treated(0,N,N),0,0);c.restore();
+  c.lineWidth=22;c.strokeStyle='#E30613';c.beginPath();c.arc(N/2,N/2,N/2-11,0,7);c.stroke();
+  c.lineWidth=5;c.strokeStyle='#fff';c.beginPath();c.arc(N/2,N/2,N/2-24,0,7);c.stroke();
+  if(LOGO.complete&&LOGO.naturalWidth){const z=150,x=N/2+150-z/2,y=N/2+150-z/2;c.save();c.shadowColor='#0006';c.shadowBlur=14;c.fillStyle='#fff';c.beginPath();c.arc(x+z/2,y+z/2,z/2+5,0,7);c.fill();c.restore();c.drawImage(LOGO,x,y,z,z)}
+  return cv;
+}
+function majProf(){try{if(PROFIL&&shots.length)$('profPrev').src=photoProfil().toDataURL('image/jpeg',.8)}catch{}}
 $('prof').onclick=async()=>{
   const b=$('prof'),msg=$('profMsg');if(!PROFIL||!shots.length)return;b.disabled=true;msg.textContent='Envoi de la photo…';
   try{
-    const cv=document.createElement('canvas');cv.width=cv.height=640;cv.getContext('2d').drawImage(treated(0,640,640),0,0);
+    const cv=photoProfil();
     const r=await fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'photoProfilPm',ticket:PROFIL,dataUrl:cv.toDataURL('image/jpeg',.88)})});
     let j=null;try{j=await r.json()}catch{}
     if(j&&j.ok){msg.textContent='C’est fait ! Revenez dans l’appli du 110 et tirez l’écran vers le bas pour voir votre nouvelle photo.';b.textContent='✓ Photo de profil enregistrée'}
@@ -416,6 +426,7 @@ function compose(L,ids){
   return o;
 }
 function draw(clean){
+  if(PROFIL)majProf();
   if(!clean)touch();
   const cv=$('cv');if(cv.width!==base.width||cv.height!==base.height){cv.width=base.width;cv.height=base.height}
   const c=cv.getContext('2d');c.drawImage(base,0,0);
@@ -423,7 +434,7 @@ function draw(clean){
   $('edit').hidden=sel<0;
 }
 async function finish(fresh){
-  show('res');try{$('profBox').hidden=!PROFIL||!shots.length;$('profMsg').textContent=''}catch{};$('cv').classList.toggle('wide',S.fmt!=='bande');
+  show('res');try{$('profBox').hidden=!PROFIL||!shots.length;$('profMsg').textContent='';majProf();$('out').style.display=PROFIL?'none':''}catch{};$('cv').classList.toggle('wide',S.fmt!=='bande');
   try{await Promise.race([document.fonts.load(noel()?'80px "Grand Hotel"':'70px Limelight',texte()||'a'),wait(1500)])}catch{}
   build();draw();panel();
   if(fresh){$('out').scrollTop=0;const c=$('cv');c.style.animation='none';void c.offsetWidth;c.style.animation='';jingle()}
