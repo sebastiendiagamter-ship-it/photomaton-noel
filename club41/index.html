@@ -88,7 +88,7 @@ h1,h2,p{margin:0}
     </div>
   </div>
 </main>
-<script>try{if(/[#&]profil=/.test(location.hash)){document.querySelector('.band .hi').textContent='Ta photo de profil';document.querySelector('.band .pdj').textContent='Une photo, puis « Utiliser comme photo de profil » : elle remplace ta photo dans l’appli du 110.';}}catch(e){}try{document.getElementById('dt').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}catch(e){}</script>
+<script>try{if(/[?#&]profil=/.test(location.search+location.hash)){document.querySelector('.band .hi').textContent='Ta photo de profil';document.querySelector('.band .pdj').textContent='Une photo, puis « Utiliser comme photo de profil » : elle remplace ta photo dans l’appli du 110.';}}catch(e){}try{document.getElementById('dt').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}catch(e){}</script>
 
 <style>
 #cab{background:#EFEFEC;color:var(--ink);padding:10px 14px max(16px,env(safe-area-inset-bottom));gap:12px;align-items:center}
@@ -211,7 +211,7 @@ let shots=[],stick=[],sel=-1,redo=-1,run2=false,stream=null,face='user',run=0,ma
 const need=()=>({carte:1,bande:4,grille:4})[S.fmt];
 /* photo de profil pour l'appli du 110 : un ticket arrive dans l'adresse (#profil=...), on le garde en mémoire et on l'efface de l'adresse */
 const EXEC='https:'+'/'+'/script.google.com/macros/s/AKfycbybtROwBr4fnysXbCphKBqLHVimPKTBrVXbSB783A0ZPamhRn1vzpcg8qLzz6AoMjK_/exec';
-let PROFIL=null;try{const m=/[#&]profil=([\w-]{20,60})/.exec(location.hash);if(m){PROFIL=m[1];history.replaceState(null,'',location.pathname+location.search);S.fmt='carte'}}catch{}
+let PROFIL=null;try{const m=/[?#&]profil=([\w-]{20,60})/.exec(location.search+location.hash);if(m){PROFIL=m[1];history.replaceState(null,'',location.pathname);S.fmt='carte';try{const f=document.getElementById('fmt');if(f)f.hidden=true}catch{}}}catch{}
 const lay=()=>{
   if(noel()){
     if(S.fmt==='bande')return{W:720,H:3314,dpi:406,cells:[0,1,2,3].map(i=>({x:80,y:120+i*754,w:560,h:720}))};
