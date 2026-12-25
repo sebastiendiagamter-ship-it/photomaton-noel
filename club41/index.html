@@ -193,7 +193,7 @@ Object.assign(STK,{
 STK.cadeau3=['Cadeau doré',STK.cadeau2[1].map(p=>({...p,f:{'#24483a':'#f1ead9','#183428':'#d3c8b0','#2f5a49':'#fbf6ea','#efe4cf':'#c99a45','#f7efdf':'#dcb15c','#cdbd9f':'#94692a'}[p.f]}))];
 const NOEL=['bonnet','renne','nez','barbe','lutin','houx','cadeau','cadeau2','pain','canne','bonbon','flocon','cadeau3','etoile','lunettes'];
 const svgOf=k=>`<svg viewBox="-104 -104 208 208" aria-hidden="true"${k==='flocon'?' style="background:#7da7c4;border-radius:10px"':''}>${STK[k][1].map(p=>p.f?`<path fill="${p.f}" d="${p.d}"/>`:`<path fill="none" stroke="${p.s}" stroke-width="${p.w}" stroke-linecap="${p.da?'butt':'round'}" stroke-dasharray="${p.da||'none'}" d="${p.d}"/>`).join('')}</svg>`;
-const SETS={classique:{rouge:['Rouge 110','#E30613','#ffffff'],blanc:['Blanc','#ffffff','#E30613'],noir:['Noir','#111111','#ffffff']},
+const SETS={classique:{rouge:['Rouge 110','#E30613','#ffffff'],blanc:['Blanc 110','#ffffff','#E30613'],noir:['Noir et or','#111111','#E9CB78']},
  noel:{gourmand:['Gourmand','#f3dfca','#8f2233','pain'],vert:['Rouge et vert','#1f3f33','#f6ead3','houx'],nuit:['Nuit étoilée','#152440','#f3dca6','etoile']}};
 const THEMES={...SETS.classique,...SETS.noel},noel=()=>S.mode==='noel';
 const FILT={retro:'Photomaton',naturel:'Couleur',nb:'Noir et blanc',feerie:'Lumière douce'};
@@ -383,11 +383,21 @@ const LOGO=new Image();LOGO.src='logo.png';LOGO.onload=()=>{try{if(typeof shots!
 function compose(L,ids){
   if(noel())return composeNoel(L,ids);
   const {W,H}=L,o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d'),T=THEMES[S.theme];
+  const th=S.theme,ok=LOGO.complete&&LOGO.naturalWidth,ligne=th==='blanc'?'#E30613':th==='noir'?'#C79A2E':'#ffffff',mat=th==='blanc'?'#E30613':th==='noir'?'#E9CB78':'#ffffff';
   c.fillStyle=T[1];c.fillRect(0,0,W,H);
-  L.cells.forEach((q,i)=>c.drawImage(treated(ids[i],q.w,q.h),q.x,q.y));
-  /* texte */
-  const txt=texte().trim(),b=L.cells.at(-1),bh=H-(b.y+b.h),cy=(b.y+b.h+H)/2,x0=L.cells[0].x;let gx=0;
-  if(LOGO.complete&&LOGO.naturalWidth&&bh>50){const sz=Math.min(bh*.8,W>1000?150:112);if(S.theme!=='blanc'){c.fillStyle='#fff';c.beginPath();c.arc(x0+sz/2,cy,sz/2+3,0,7);c.fill()}c.drawImage(LOGO,x0,cy-sz/2,sz,sz);gx=sz+16}
+  /* fond : semis de logos du 110 */
+  if(ok){const t=Math.round(W/5.2);c.save();c.globalAlpha=th==='blanc'?.07:.12;c.translate(W/2,H/2);c.rotate(-.21);for(let y=-H,k=0;y<H;y+=t*1.15,k++)for(let x=-W+(k%2)*t*.6;x<W;x+=t*1.2)c.drawImage(LOGO,x,y,t*.72,t*.72);c.restore()}
+  /* double filet */
+  const pm=Math.max(5,Math.round(W*.011)),bord=Math.min(L.cells[0].x,L.cells[0].y)-pm,m=Math.max(4,bord*.3);c.strokeStyle=ligne;c.lineWidth=Math.max(2,bord*.12);c.strokeRect(m,m,W-2*m,H-2*m);c.lineWidth=Math.max(1,bord*.05);c.strokeRect(m+bord*.28,m+bord*.28,W-2*m-bord*.56,H-2*m-bord*.56);
+  /* photos : passe-partout, ombre, logo dans le coin */
+  L.cells.forEach((q,i)=>{
+    c.save();c.shadowColor='#0006';c.shadowBlur=14;c.shadowOffsetY=5;c.fillStyle=mat;c.fillRect(q.x-pm,q.y-pm,q.w+2*pm,q.h+2*pm);c.restore();
+    c.drawImage(treated(ids[i],q.w,q.h),q.x,q.y);
+    if(ok){const z=Math.round(Math.min(q.w,q.h)*.2),x=q.x+q.w-z-z*.18,y=q.y+q.h-z-z*.18;c.save();c.shadowColor='#0005';c.shadowBlur=8;c.fillStyle='#fff';c.beginPath();c.arc(x+z/2,y+z/2,z/2+2,0,7);c.fill();c.restore();c.drawImage(LOGO,x,y,z,z)}
+  });
+  /* bas : logo + texte */
+  const txt=texte().trim(),b=L.cells.at(-1),bh=H-(b.y+b.h),cy=(b.y+b.h+pm+H-m*1.8)/2,x0=L.cells[0].x;let gx=0;
+  if(ok&&bh>50){const sz=Math.min(bh*.72,W>1000?150:112);c.fillStyle='#fff';c.beginPath();c.arc(x0+sz/2,cy,sz/2+3,0,7);c.fill();c.drawImage(LOGO,x0,cy-sz/2,sz,sz);gx=sz+16}
   if(txt){const mw=W-160-gx;let z=W>1000?70:56;do{c.font=`900 ${z}px Archivo,system-ui,sans-serif`;z-=2}while(c.measureText(txt).width>mw&&z>20);c.textAlign='center';c.textBaseline='middle';c.fillStyle=T[2];c.fillText(txt,(W+gx)/2,cy)}
   return o;
 }
