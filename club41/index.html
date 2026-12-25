@@ -201,8 +201,8 @@ const THEMES={...SETS.classique,...SETS.noel},noel=()=>S.mode==='noel';
 const FILT={retro:'Photomaton',naturel:'Couleur',nb:'Noir et blanc',feerie:'Lumière douce'};
 const PH=['Souriez !','La plus belle grimace !','Tous serrés !','Et la folie, pour finir !'];
 
-let S={fmt:'bande',tim:3,son:true,mode:'classique',theme:'rouge',zoom:1.5,cap:null,filt:'retro'};
-try{const o=JSON.parse(localStorage.getItem('photomaton110')||'{}');if(!(o.v>=2)){delete o.theme;delete o.filt}if(!(o.v>=3))delete o.tim;if(!(o.v>=5))delete o.filt;if(!THEMES[o.theme])delete o.theme;if(o.cap==='Joyeux Noël 2026')delete o.cap;Object.assign(S,o,{v:5})}catch{}
+let S={fmt:'grille',tim:3,son:true,mode:'classique',theme:'rouge',zoom:1.5,cap:null,filt:'retro'};
+try{const o=JSON.parse(localStorage.getItem('photomaton110')||'{}');if(!(o.v>=2)){delete o.theme;delete o.filt}if(!(o.v>=3))delete o.tim;if(!(o.v>=5))delete o.filt;if(!(o.v>=6))delete o.fmt;if(!THEMES[o.theme])delete o.theme;if(o.cap==='Joyeux Noël 2026')delete o.cap;Object.assign(S,o,{v:6})}catch{}
 if(!SETS[S.mode])S.mode='classique';if(!SETS[S.mode][S.theme])S.theme=Object.keys(SETS[S.mode])[0];
 /* sans texte choisi, le tirage porte la date du jour */
 const texte=()=>noel()?S.capNoel??'Joyeux Noël '+new Date().getFullYear():S.cap??'Club 41 Bordeaux 110';
@@ -212,7 +212,7 @@ let shots=[],stick=[],sel=-1,redo=-1,run2=false,stream=null,face='user',run=0,ma
 const need=()=>({carte:1,bande:4,grille:4})[S.fmt];
 /* photo de profil pour l'appli du 110 : un ticket arrive dans l'adresse (#profil=...), on le garde en mémoire et on l'efface de l'adresse */
 const DANS=window.top!==window,dire=m=>{try{if(DANS)parent.postMessage({pm:m},'*')}catch{}};
-if(DANS){$('ferme').hidden=false;$('ferme').onclick=()=>dire('fermer');setTimeout(()=>dire('pret'),50)}
+if(DANS){$('ferme').hidden=false;$('ferme').onclick=()=>{try{if($('cab').classList.contains('on'))stop()}catch{}show('home');dire('fermer')};setTimeout(()=>dire('pret'),50)}
 const EXEC='https:'+'/'+'/script.google.com/macros/s/AKfycbybtROwBr4fnysXbCphKBqLHVimPKTBrVXbSB783A0ZPamhRn1vzpcg8qLzz6AoMjK_/exec';
 let PROFIL=null;try{const m=/[?#&]profil=([\w-]{20,60})/.exec(location.search+location.hash);if(m){PROFIL=m[1];history.replaceState(null,'',location.pathname);S.fmt='carte';tab='filt';try{const f=document.getElementById('fmt');if(f)f.hidden=true}catch{}}}catch{}
 const lay=()=>{
