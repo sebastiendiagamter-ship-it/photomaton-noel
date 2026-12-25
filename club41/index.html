@@ -35,13 +35,13 @@ h1,h2,p{margin:0}
 <style>
 #home{overflow-y:auto;-webkit-overflow-scrolling:touch;background:#EFEFEC}#home>*{flex:none}
 #home .carte{flex:1 1 auto;display:flex;flex-direction:column;min-height:min-content}
-#home .cabine{flex:1 1 auto;height:auto!important;min-height:120px;max-height:260px}
+#home .cabine{flex:1 1 auto;height:auto!important;min-height:180px;max-height:420px}
 .hd b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-height:760px){.band{padding:10px 20px 70px}.band .hi{font-size:27px}.band .pdj{display:none}.carte{margin-top:-56px}.set{gap:9px;padding-top:10px}.row button{min-height:40px}.main{min-height:50px}.note{display:none}.hd{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:6px}.hd .lg{width:36px;height:36px}}
+@media (max-height:760px){.band{padding:10px 20px 70px}.band .hi{font-size:27px}.band .pdj{display:none}.carte{margin-top:-56px}.set{gap:9px;padding-top:10px}.row button{min-height:32px}.main{min-height:46px}.note{display:none}.hd{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:6px}.hd .lg{width:36px;height:36px}}
 .hd{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:#fff;border-bottom:4px solid var(--red)}
 .hd .lg{width:42px;height:42px;flex:none;background:url(logo.png) center/contain no-repeat;border-radius:50%}
 .hd b{flex:1;font-weight:900;font-stretch:112%;letter-spacing:-.02em;font-size:19px;line-height:1.1}
-.hd button{min-height:36px;padding:0 12px;border-radius:999px;background:#EFEFEC;font-size:13px;font-weight:700}
+.hd button{min-height:32px;padding:0 10px;border-radius:999px;background:#EFEFEC;font-size:12px;font-weight:700}
 .band{background:var(--red);color:#fff;padding:16px 20px 84px}
 .band .dt{font-size:13px;font-weight:600;opacity:.9}.band .dt::first-letter{text-transform:uppercase}
 .band .hi{font-weight:900;font-stretch:112%;letter-spacing:-.025em;font-size:32px;line-height:1.05;margin-top:2px}
@@ -49,22 +49,22 @@ h1,h2,p{margin:0}
 .carte{background:#fff;border-radius:26px;margin:-66px 14px 14px;box-shadow:0 10px 30px rgba(0,0,0,.10);overflow:hidden}
 .cabine{height:min(250px,28vh);position:relative;background:#fff}
 .cabine svg{position:absolute;inset:0;width:100%;height:100%}
-.set{padding:14px 16px max(18px,env(safe-area-inset-bottom));display:grid;gap:12px;width:100%;max-width:520px;margin:0 auto}
+.set{padding:10px 16px max(14px,env(safe-area-inset-bottom));display:grid;gap:8px;width:100%;max-width:520px;margin:0 auto}
 .set h1{display:none}
 .row{display:flex;gap:8px;align-items:center}
-.row>span{flex:0 0 74px;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#6b6b68}
-.row button{flex:1;padding:0 6px;border-radius:999px;background:#EFEFEC;font-weight:700;min-height:44px}
+.row>span{flex:0 0 66px;font-size:11px!important;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#6b6b68}
+.row button{flex:1;padding:0 6px;border-radius:999px;background:#EFEFEC;font-weight:700;min-height:34px;font-size:14px}
 .row button[aria-pressed=true]{background:#000;color:#fff}
-.main{border-radius:18px;font-weight:900;font-stretch:108%;letter-spacing:-.01em;box-shadow:0 4px 0 var(--dark)}
+.main{border-radius:16px;min-height:48px!important;font-size:17px!important;font-weight:900;font-stretch:108%;letter-spacing:-.01em;box-shadow:0 4px 0 var(--dark)}
 .note{font-size:13px;text-align:center;color:#6b6b68}
 @media (min-width:600px){.carte{max-width:520px;margin-left:auto;margin-right:auto}}
 </style>
 <main id="home" class="view on">
   <header class="hd"><span class="lg" role="img" aria-label="Logo du Club 41 Bordeaux 110"></span><b>Photomaton du 110</b><button id="snd" aria-pressed="false">Son activé</button><button id="ferme" hidden aria-label="Fermer le photomaton" style="min-width:40px;padding:0;background:#000;color:#fff">✕</button><claude-share></claude-share></header>
-  <div class="band"><div class="dt" id="dt"></div><div class="hi">Prenez la pose !</div><div class="pdj">Une bande de 4 photos aux couleurs du club, avec le logo du 110.</div></div>
+  <div class="band"><div class="dt" id="dt"></div><div class="hi">Prenez la pose !</div><div class="pdj">4 photos aux couleurs du club, avec le logo du 110.</div></div>
   <div class="carte">
     <div class="cabine">
-      <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Une cabine de photomaton noire à rideau rouge, avec le logo du Club 41 Bordeaux 110">
+      <svg viewBox="64 0 256 244" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Une cabine de photomaton noire à rideau rouge, avec le logo du Club 41 Bordeaux 110">
         <defs><linearGradient id="c" x2="1" y2="0"><stop stop-color="#B4030E"/><stop offset=".5" stop-color="#E30613"/><stop offset="1" stop-color="#B4030E"/></linearGradient>
         <pattern id="fold" width="18" height="200" patternUnits="userSpaceOnUse"><rect width="18" height="200" fill="url(#c)"/></pattern></defs>
         <rect x="0" y="226" width="400" height="24" fill="#EFEFEC"/>
