@@ -213,6 +213,15 @@ const need=()=>({carte:1,bande:4,grille:4})[S.fmt];
 /* photo de profil pour l'appli du 110 : un ticket arrive dans l'adresse (#profil=...), on le garde en mémoire et on l'efface de l'adresse */
 const DANS=window.top!==window,dire=m=>{try{if(DANS)parent.postMessage({pm:m},'*')}catch{}};
 if(DANS){$('ferme').hidden=false;$('ferme').onclick=()=>{try{if($('cab').classList.contains('on'))stop()}catch{}show('home');dire('fermer')};setTimeout(()=>dire('pret'),50)}
+/* l'appli réutilise le même photomaton (l'iPhone garde l'autorisation de la caméra) : elle passe ici en mode profil ou normal */
+const TXT0={hi:'Prenez la pose !',pdj:'4 photos aux couleurs du club, avec le logo du 110.'};
+window.addEventListener('message',e=>{try{if(!/(^|\.)club41110\.github\.io$/.test(new URL(e.origin).hostname)||!e.data||!e.data.pm)return;
+  const hi=document.querySelector('.band .hi'),pdj=document.querySelector('.band .pdj');
+  if(e.data.pm==='profil'&&/^[\w-]{20,60}$/.test(e.data.ticket||'')){PROFIL=e.data.ticket;S.fmt='carte';tab='filt';$('fmt').hidden=true;if(hi)hi.textContent='Ta photo de profil';if(pdj)pdj.textContent='Une photo, puis « Utiliser comme photo de profil » : elle remplace ta photo dans l’appli du 110.'}
+  else if(e.data.pm==='normal'){if(PROFIL){PROFIL=null;S.fmt='grille';tab='deco'}$('fmt').hidden=false;if(hi)hi.textContent=TXT0.hi;if(pdj)pdj.textContent=TXT0.pdj}
+  else return;
+  try{if(typeof paint==='function')paint()}catch{}show('home');
+}catch{}});
 const EXEC='https:'+'/'+'/script.google.com/macros/s/AKfycbybtROwBr4fnysXbCphKBqLHVimPKTBrVXbSB783A0ZPamhRn1vzpcg8qLzz6AoMjK_/exec';
 let PROFIL=null;try{const m=/[?#&]profil=([\w-]{20,60})/.exec(location.search+location.hash);if(m){PROFIL=m[1];history.replaceState(null,'',location.pathname);S.fmt='carte';tab='filt';try{const f=document.getElementById('fmt');if(f)f.hidden=true}catch{}}}catch{}
 const lay=()=>{
