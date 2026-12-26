@@ -286,14 +286,18 @@ function garClub(){
   /* logo du 110 dans le coin, comme sur le tirage */
   if(ok){const z=130,x=W-e-z-18,y=H-e-z-18;g.save();g.shadowColor='#0006';g.shadowBlur=10;g.fillStyle='#fff';g.beginPath();g.arc(x+z/2,y+z/2,z/2+4,0,7);g.fill();g.restore();g.drawImage(LOGO,x,y,z,z)}
 }
-function photoProfil(){
+function photoProfil(fond){
   const N=640,cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d');
   c.fillStyle='#fff';c.fillRect(0,0,N,N);
   c.save();c.beginPath();c.arc(N/2,N/2,N/2,0,7);c.clip();c.drawImage(treated(0,N,N),0,0);c.restore();
+  if(fond)return cv;
+  profDessus(c);return cv;
+}
+/* anneau rouge et logo du 110 : toujours au premier plan, par-dessus les accessoires */
+function profDessus(c){const N=640;
   c.lineWidth=22;c.strokeStyle='#E30613';c.beginPath();c.arc(N/2,N/2,N/2-11,0,7);c.stroke();
   c.lineWidth=5;c.strokeStyle='#fff';c.beginPath();c.arc(N/2,N/2,N/2-24,0,7);c.stroke();
   if(LOGO.complete&&LOGO.naturalWidth){const z=150,x=N/2+150-z/2,y=N/2+150-z/2;c.save();c.shadowColor='#0006';c.shadowBlur=14;c.fillStyle='#fff';c.beginPath();c.arc(x+z/2,y+z/2,z/2+5,0,7);c.fill();c.restore();c.drawImage(LOGO,x,y,z,z)}
-  return cv;
 }
 function majProf(){try{if(PROFIL&&shots.length)$('profPrev').src=photoProfil().toDataURL('image/jpeg',.8)}catch{}}
 $('prof').onclick=async()=>{
@@ -399,7 +403,7 @@ function garnish(c,q,i,r){
   branch(c,[A,d-4,A+s*90*k,d-34*k,A+s*150*k,d-14*k,.6],24*k,r);
   pose(c,l?'cadeau2':'cadeau',A+s*50*k,d-46*k,96*k,s*-.07);pose(c,'houx',B-s*22*k,d-14*k,78*k,s*.3);
 }
-function build(){base=PROFIL?photoProfil():compose(lay(),shots.map((_,i)=>i));touch()}
+function build(){base=PROFIL?photoProfil(true):compose(lay(),shots.map((_,i)=>i));touch()}
 function composeNoel(L,ids){
   const {W,H}=L,r=rng(77),o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d'),T=THEMES[S.theme];
   c.fillStyle=T[1];c.fillRect(0,0,W,H);
@@ -458,7 +462,8 @@ function draw(clean){
   if(!clean)touch();
   const cv=$('cv');if(cv.width!==base.width||cv.height!==base.height){cv.width=base.width;cv.height=base.height}
   const c=cv.getContext('2d');c.drawImage(base,0,0);
-  stick.forEach((s,i)=>{put(c,s.k,s.x,s.y,s.s,s.r);if(i===sel&&!clean){c.save();c.translate(s.x,s.y);c.rotate(s.r);c.setLineDash([16,12]);c.lineWidth=5;c.strokeStyle='#fff';c.strokeRect(-s.s*.54,-s.s*.54,s.s*1.08,s.s*1.08);c.lineDashOffset=14;c.strokeStyle='#E30613';c.strokeRect(-s.s*.54,-s.s*.54,s.s*1.08,s.s*1.08);c.restore()}});
+  if(PROFIL){c.save();c.beginPath();c.arc(320,320,320,0,7);c.clip();stick.forEach(s=>put(c,s.k,s.x,s.y,s.s,s.r));c.restore();profDessus(c)}
+  stick.forEach((s,i)=>{if(!PROFIL)put(c,s.k,s.x,s.y,s.s,s.r);if(i===sel&&!clean){c.save();c.translate(s.x,s.y);c.rotate(s.r);c.setLineDash([16,12]);c.lineWidth=5;c.strokeStyle='#fff';c.strokeRect(-s.s*.54,-s.s*.54,s.s*1.08,s.s*1.08);c.lineDashOffset=14;c.strokeStyle='#E30613';c.strokeRect(-s.s*.54,-s.s*.54,s.s*1.08,s.s*1.08);c.restore()}});
   $('edit').hidden=sel<0;
 }
 async function finish(fresh){
@@ -515,7 +520,7 @@ function panel(){
   $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-t="${k}" aria-pressed="${k===tab}">${v}</button>`).join('');
   const p=$('pan'),x=p.dataset.t===tab?p.scrollLeft:0;p.dataset.t=tab;
   if(tab==='deco')p.innerHTML=Object.entries(SETS[S.mode]).map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===S.theme}"><i style="background:${t[1]};display:grid;place-items:center">${t[3]?svgOf(t[3]):''}</i>${t[0]}</button>`).join('');
-  if(tab==='acc')p.innerHTML=(noel()?NOEL:CLASSIC).map(k=>`<button data-k="${k}">${svgOf(k)}${STK[k][0]}</button>`).join('');
+  if(tab==='acc')p.innerHTML=(stick.length?`<button data-k="__aucun"><span style="font-size:30px;line-height:44px">✕</span>Tout enlever</button>`:'')+(noel()?NOEL:CLASSIC).map(k=>`<button data-k="${k}">${svgOf(k)}${STK[k][0]}</button>`).join('');
   if(tab==='filt')p.innerHTML=Object.entries(FILT).map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===S.filt}">${t}</button>`).join('');
   if(tab==='pose')p.innerHTML=shots.map((s,i)=>`<button data-k="${i}"><img src="${s.th}" alt="Pose ${i+1}">Refaire</button>`).join('');
   if(tab==='txt'){p.innerHTML='<input id="cap" maxlength="40" aria-label="Texte du tirage" placeholder="Ton texte">';$('cap').value=texte();$('cap').oninput=e=>{S[noel()?'capNoel':'cap']=e.target.value;keep();build();draw()}}
@@ -527,11 +532,12 @@ $('pan').onclick=e=>{
   if(tab==='deco'){S.theme=k;keep();build();draw();panel()}
   if(tab==='filt'){S.filt=k;keep();build();draw();panel()}
   if(tab==='pose'){redo=+k;sel=-1;open()}
+  if(tab==='acc'&&k==='__aucun'){stick=[];sel=-1;draw();panel();return}
   if(tab==='acc'){
     const o=$('out').getBoundingClientRect(),b=$('cv').getBoundingClientRect(),z=base.width/b.width,my=((o.top+o.bottom)/2-b.top)*z,cs=PROFIL?[{x:0,y:0,w:base.width,h:base.height}]:lay().cells,q=[...cs].sort((a,b)=>Math.abs(a.y+a.h/2-my)-Math.abs(b.y+b.h/2-my))[0];
-    stick.push({k,x:q.x+q.w/2,y:q.y+q.h*.4,s:Math.min(q.w,q.h)*.48,r:0});if(k==='nez')stick.at(-1).s/=3;sel=stick.length-1;note(1100,0,.1,.06);draw()}
+    stick.push({k,x:q.x+q.w/2,y:q.y+q.h*.4,s:Math.min(q.w,q.h)*.48,r:0});if(k==='nez')stick.at(-1).s/=3;sel=stick.length-1;note(1100,0,.1,.06);draw();panel()}
 };
-$('edit').onclick=e=>{const a=e.target.dataset.e,s=stick[sel];if(!a||!s)return;if(a==='plus')s.s*=1.15;if(a==='moins')s.s=Math.max(40,s.s/1.15);if(a==='tour')s.r+=Math.PI/12;if(a==='sup'){stick.splice(sel,1);sel=-1}draw()};
+$('edit').onclick=e=>{const a=e.target.dataset.e,s=stick[sel];if(!a||!s)return;if(a==='plus')s.s*=1.15;if(a==='moins')s.s=Math.max(40,s.s/1.15);if(a==='tour')s.r+=Math.PI/12;if(a==='sup'){stick.splice(sel,1);sel=-1;if(tab==='acc')panel()}draw()};
 
 /* Déplacer (un doigt), agrandir et tourner (deux doigts) */
 const cv=$('cv'),P=new Map;
