@@ -152,7 +152,7 @@ h1,h2,p{margin:0}
 </style>
 <section id="res" class="view" aria-label="Tirage">
   <div class="bar"><button id="again">Recommencer</button><button id="save" class="main">Enregistrer</button></div>
-  <div id="profBox" hidden style="padding:0 14px 10px;text-align:center;flex:1;overflow-y:auto"><img id="profPrev" alt="Aperçu de la photo de profil" style="width:min(62vw,260px);height:min(62vw,260px);border-radius:50%;display:block;margin:6px auto 14px;box-shadow:0 6px 18px rgba(0,0,0,.18)"><button id="prof" class="main" style="width:100%">🧑 Utiliser comme photo de profil</button><p id="profMsg" aria-live="polite" style="margin:8px 0 0;text-align:center;font-weight:700"></p></div>
+  <div id="profBox" hidden style="padding:0 14px 6px;text-align:center"><img id="profPrev" alt="Aperçu de la photo de profil" style="width:min(62vw,260px);height:min(62vw,260px);border-radius:50%;display:block;margin:6px auto 14px;box-shadow:0 6px 18px rgba(0,0,0,.18)"><button id="prof" class="main" style="width:100%">🧑 Utiliser comme photo de profil</button><p id="profMsg" aria-live="polite" style="margin:8px 0 0;text-align:center;font-weight:700"></p></div>
   <div id="out"><div class="slot"></div><canvas id="cv" aria-label="Ton tirage"></canvas></div>
   <div id="tools">
     <div id="edit" hidden><button data-e="plus">Agrandir</button><button data-e="moins">Réduire</button><button data-e="tour">Tourner</button><button data-e="sup">Enlever</button></div>
@@ -299,7 +299,7 @@ function majProf(){try{if(PROFIL&&shots.length)$('profPrev').src=photoProfil().t
 $('prof').onclick=async()=>{
   const b=$('prof'),msg=$('profMsg');if(!PROFIL||!shots.length)return;b.disabled=true;msg.textContent='Envoi de la photo…';
   try{
-    const cv=photoProfil();
+    sel=-1;draw(true);const cv=$('cv');
     const r=await fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'photoProfilPm',ticket:PROFIL,dataUrl:cv.toDataURL('image/jpeg',.88)})});
     let j=null;try{j=await r.json()}catch{}
     if(j&&j.ok){dire('profil-ok');msg.textContent=DANS?'C’est fait ! Votre photo de profil est à jour dans l’appli du 110.':'C’est fait ! Revenez dans l’appli du 110 et tirez l’écran vers le bas pour voir votre nouvelle photo.';b.textContent='✓ Photo de profil enregistrée'}
@@ -399,7 +399,7 @@ function garnish(c,q,i,r){
   branch(c,[A,d-4,A+s*90*k,d-34*k,A+s*150*k,d-14*k,.6],24*k,r);
   pose(c,l?'cadeau2':'cadeau',A+s*50*k,d-46*k,96*k,s*-.07);pose(c,'houx',B-s*22*k,d-14*k,78*k,s*.3);
 }
-function build(){base=compose(lay(),shots.map((_,i)=>i));touch()}
+function build(){base=PROFIL?photoProfil():compose(lay(),shots.map((_,i)=>i));touch()}
 function composeNoel(L,ids){
   const {W,H}=L,r=rng(77),o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d'),T=THEMES[S.theme];
   c.fillStyle=T[1];c.fillRect(0,0,W,H);
@@ -455,7 +455,6 @@ function compose(L,ids){
   return o;
 }
 function draw(clean){
-  if(PROFIL)majProf();
   if(!clean)touch();
   const cv=$('cv');if(cv.width!==base.width||cv.height!==base.height){cv.width=base.width;cv.height=base.height}
   const c=cv.getContext('2d');c.drawImage(base,0,0);
@@ -463,7 +462,7 @@ function draw(clean){
   $('edit').hidden=sel<0;
 }
 async function finish(fresh){
-  show('res');try{$('profBox').hidden=!PROFIL||!shots.length;$('profMsg').textContent='';majProf();$('out').style.display=PROFIL?'none':''}catch{};$('cv').classList.toggle('wide',S.fmt!=='bande');
+  show('res');try{$('profBox').hidden=!PROFIL||!shots.length;$('profMsg').textContent='';$('profPrev').hidden=true}catch{};$('cv').classList.toggle('wide',S.fmt!=='bande');
   try{await Promise.race([document.fonts.load(noel()?'80px "Grand Hotel"':'70px Limelight',texte()||'a'),wait(1500)])}catch{}
   build();draw();panel();
   if(fresh){$('out').scrollTop=0;const c=$('cv');c.style.animation='none';void c.offsetWidth;c.style.animation='';jingle()}
@@ -529,7 +528,7 @@ $('pan').onclick=e=>{
   if(tab==='filt'){S.filt=k;keep();build();draw();panel()}
   if(tab==='pose'){redo=+k;sel=-1;open()}
   if(tab==='acc'){
-    const o=$('out').getBoundingClientRect(),b=$('cv').getBoundingClientRect(),z=base.width/b.width,my=((o.top+o.bottom)/2-b.top)*z,cs=lay().cells,q=[...cs].sort((a,b)=>Math.abs(a.y+a.h/2-my)-Math.abs(b.y+b.h/2-my))[0];
+    const o=$('out').getBoundingClientRect(),b=$('cv').getBoundingClientRect(),z=base.width/b.width,my=((o.top+o.bottom)/2-b.top)*z,cs=PROFIL?[{x:0,y:0,w:base.width,h:base.height}]:lay().cells,q=[...cs].sort((a,b)=>Math.abs(a.y+a.h/2-my)-Math.abs(b.y+b.h/2-my))[0];
     stick.push({k,x:q.x+q.w/2,y:q.y+q.h*.4,s:Math.min(q.w,q.h)*.48,r:0});if(k==='nez')stick.at(-1).s/=3;sel=stick.length-1;note(1100,0,.1,.06);draw()}
 };
 $('edit').onclick=e=>{const a=e.target.dataset.e,s=stick[sel];if(!a||!s)return;if(a==='plus')s.s*=1.15;if(a==='moins')s.s=Math.max(40,s.s/1.15);if(a==='tour')s.r+=Math.PI/12;if(a==='sup'){stick.splice(sel,1);sel=-1}draw()};
